@@ -1,0 +1,122 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ game.title }} | GAMEVAULT</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=gamevault-pages-graphics-2">
+</head>
+<body class="store-page">
+  <main class="main-content game-store-page game-detail-redesign">
+    <header class="topbar game-detail-topbar">
+      <a href="{% url 'store_home' %}" class="logo">GAME<span>VAULT</span></a>
+      <a class="secondary-button" href="{% url 'library_home' %}">My Library</a>
+    </header>
+
+    <a class="secondary-button game-back-link" href="{% url 'store_home' %}">Back to store</a>
+
+    <section class="product-detail-panel game-detail-hero">
+      <div class="product-detail-image game-detail-cover">
+        {% if game.cover_image %}
+          <img src="{{ game.cover_image.url }}" alt="{{ game.title }} cover art">
+        {% elif game.steam_header_url %}
+          <img src="{{ game.steam_header_url }}" alt="{{ game.title }} cover art">
+        {% else %}
+          <div class="game-placeholder">GAMEVAULT</div>
+        {% endif %}
+        <span class="game-cover-label">GAMEVAULT FEATURE</span>
+      </div>
+
+      <div class="product-detail-copy game-detail-copy">
+        <span class="product-category">GAMEVAULT GAME</span>
+        <h1>{{ game.title }}</h1>
+        <p class="game-byline">Developed by <strong>{{ game.developer }}</strong>{% if game.publisher %}<span> | </span>Published by <strong>{{ game.publisher }}</strong>{% endif %}</p>
+        <div class="game-genres">{% for genre in game.genres.all %}<span>{{ genre.name }}</span>{% endfor %}</div>
+        <strong class="product-price">{% if game.is_free %}FREE{% else %}PHP {{ game.price }}{% endif %}</strong>
+
+        <div class="game-purchase-actions">
+          {% if is_owned %}
+            <p class="game-delivery-note">This game is in your GAMEVAULT library.</p>
+            {% if game.is_free %}<div class="download-progress" data-download-progress-panel data-game-id="{{ game.slug }}" data-duration="1800000"><button class="primary-button download-progress-button" type="button">Start download</button><div class="download-progress-status" aria-live="polite" hidden><div class="download-progress-label"><strong>Preparing download</strong><span data-download-percent>0%</span></div><div class="download-progress-track"><span data-download-progress></span></div><p data-download-time>About 30 minutes for this preview</p></div><p class="download-preview-note">Progress preview only. No game installer is attached to this listing.</p></div>{% endif %}
+          {% elif game.is_free %}
+            {% if request.user.is_authenticated %}
+              <form method="post" action="{% url 'add_to_library' game.slug %}">{% csrf_token %}<button class="primary-button" type="submit">Add free game to library</button></form>
+            {% else %}
+              <a class="primary-button" href="{% url 'login' %}">Log in to get this game</a>
+            {% endif %}
+          {% elif request.user.is_authenticated %}
+            <a class="primary-button" href="{% url 'game_checkout' game.slug %}">Continue to checkout</a>
+            <p class="game-delivery-note">Choose a payment method in the project demo checkout. No money is charged.</p>
+          {% else %}
+            <a class="primary-button" href="{% url 'login' %}">Log in to purchase</a>
+          {% endif %}
+        </div>
+
+        {% if request.user.is_authenticated %}
+          {% if is_wishlisted %}
+            <p class="wishlist-note">Added to your wishlist.</p>
+          {% else %}
+            <form method="post" action="{% url 'add_to_wishlist' game.slug %}">{% csrf_token %}<button class="secondary-button" type="submit">Add to wishlist</button></form>
+          {% endif %}
+        {% endif %}
+      </div>
+    </section>
+
+    {% if game.trailer_embed_url %}
+      <section class="game-trailer-section">
+        <div class="game-section-heading"><span>OFFICIAL GAME TRAILER</span><h2>Step into {{ game.title }}</h2><p>Watch a preview before you explore the game.</p></div>
+        <div class="game-trailer-frame"><iframe src="{{ game.trailer_embed_url }}" title="{{ game.title }} trailer" loading="lazy" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+      </section>
+    {% endif %}
+
+    <section class="game-content-section game-overview-section">
+      <div class="game-section-heading">
+        <span>GAME OVERVIEW</span>
+        <h2>About {{ game.title }}</h2>
+      </div>
+      <div class="game-description-copy">{{ game.description|linebreaks }}</div>
+      {% for section in game.description_sections.all %}
+        <article class="game-description-block">
+          <h3>{{ section.heading }}</h3>
+          <div>{{ section.body|linebreaks }}</div>
+        </article>
+      {% endfor %}
+    </section>
+
+    {% if game.screenshots.all %}
+      <section class="game-screenshots-section">
+        <div class="game-section-heading">
+          <span>SCREENSHOTS</span>
+          <h2>Take a closer look</h2>
+          <p>More scenes from {{ game.title }}</p>
+        </div>
+        <div class="game-screenshot-grid">
+          {% for screenshot in game.screenshots.all %}
+            <figure class="game-screenshot-card">
+              <img src="{{ screenshot.image.url }}" alt="{% if screenshot.caption %}{{ screenshot.caption }}{% else %}{{ game.title }} screenshot{% endif %}" loading="lazy">
+              {% if screenshot.caption %}<figcaption>{{ screenshot.caption }}</figcaption>{% endif %}
+            </figure>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+
+    <section class="game-facts-section">
+      <div class="game-section-heading">
+        <span>AT A GLANCE</span>
+        <h2>Game details</h2>
+      </div>
+      <div class="game-facts-grid">
+        <article><span>Developer</span><strong>{{ game.developer }}</strong></article>
+        <article><span>Publisher</span><strong>{% if game.publisher %}{{ game.publisher }}{% else %}Not listed{% endif %}</strong></article>
+        <article><span>Release date</span><strong>{% if game.release_date %}{{ game.release_date|date:"M j, Y" }}{% else %}Not listed{% endif %}</strong></article>
+        <article><span>Genres</span><strong>{% for genre in game.genres.all %}{{ genre.name }}{% if not forloop.last %}, {% endif %}{% empty %}Not listed{% endfor %}</strong></article>
+      </div>
+    </section>
+
+    <footer class="footer"><p>GAMEVAULT</p></footer>
+  </main>
+  <script src="{% static 'js/download-progress.js' %}" defer></script>
+</body>
+</html>

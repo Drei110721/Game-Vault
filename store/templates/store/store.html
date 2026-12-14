@@ -1,0 +1,141 @@
+﻿{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if free_page %}Free games{% else %}Discover games{% endif %} | GAMEVAULT</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=discover-pages-split-2">
+</head>
+<body class="store-page">
+  <aside class="sidebar">
+    <a href="{% url 'store_home' %}" class="logo discover-brand" aria-label="GAMEVAULT home">
+      <span class="brand-emblem" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 3 42 10v12c0 11-7.5 18.3-18 23C13.5 40.3 6 33 6 22V10L24 3Z"/><path d="M17 20h14a6 6 0 0 1 5.8 4.6l1.1 4.3a3 3 0 0 1-4.8 3l-3.2-2.5H18l-3.2 2.5a3 3 0 0 1-4.8-3l1.1-4.3A6 6 0 0 1 17 20Z"/><path d="M18 24v5m-2.5-2.5h5m9-1h.1m3 3h.1"/></svg></span>
+      <span class="brand-wordmark">GAME<span>VAULT</span></span>
+    </a>
+    <nav class="nav-section" aria-label="Discover navigation">
+      <p class="nav-label">DISCOVER</p>
+      <a href="{% url 'store_home' %}" class="nav-link{% if page == 'store' %} active{% endif %}"><span class="discover-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h4m-2-2v4m5-2h.1m3 3h.1"/></svg></span>Game Store</a>
+      <a href="{% url 'free_games' %}" class="nav-link{% if free_page %} active{% endif %}"><span class="discover-nav-icon free-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2v20M17 6.5c-.8-1.3-2.5-2-4.8-2-2.4 0-4.2 1.1-4.2 2.8 0 4.5 8.8 1.7 8.8 6.2 0 1.9-1.8 3.1-4.5 3.1-2.2 0-4-.7-5-2"/></svg></span>Free games</a>
+      <a href="{% url 'recommendations' %}" class="nav-link{% if page == 'recommendations' %} active{% endif %}"><span class="discover-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 2 2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2Z"/></svg></span>Recommendations</a>
+      <a href="{% url 'categories' %}" class="nav-link{% if page == 'categories' %} active{% endif %}"><span class="discover-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></span>Categories</a>
+      <p class="nav-label nav-label-spaced">YOUR GAMES</p>
+      <a href="{% url 'library_home' %}" class="nav-link">My Library</a>
+      <a href="{% url 'wishlist_home' %}" class="nav-link">Wishlist</a>
+    </nav>
+    <div class="sidebar-bottom">
+      <p class="nav-label">ACCOUNT</p>
+      {% if request.user.is_authenticated %}
+        <span class="nav-link">{{ request.user.username }}</span>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="nav-link" type="submit">Log out</button></form>
+      {% else %}
+        <a href="{% url 'login' %}" class="nav-link">Log in</a>
+        <a href="{% url 'register' %}" class="nav-link">Create account</a>
+      {% endif %}
+    </div>
+  </aside>
+
+  <main class="main-content game-store-page discover-page">
+    <header class="topbar discover-page-header">
+      <div class="discover-title-lockup"><span class="discover-title-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 2 2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2Z"/></svg></span><div><span class="discover-title-kicker">GAMEVAULT {% if page == 'free' %}FREE PLAY{% elif page == 'recommendations' %}PICKS FOR YOU{% elif page == 'categories' %}BROWSE BY GENRE{% else %}GAME STORE{% endif %}</span><h1>{% if page == 'free' %}Free games{% elif page == 'recommendations' %}Recommendations{% elif page == 'categories' %}Categories{% else %}Game Store{% endif %}</h1><p>{% if page == 'free' %}Explore every free game in the catalog.{% elif page == 'recommendations' %}Find your next favorite from our selected games.{% elif page == 'categories' %}Browse the catalog by the kind of games you enjoy.{% else %}Browse the catalog and find your next game.{% endif %}</p></div></div>
+    </header>
+    {% if messages %}<div class="shop-messages">{% for message in messages %}<p class="{{ message.tags }}">{{ message }}</p>{% endfor %}</div>{% endif %}
+
+    {% if page == 'store' %}<section class="store-banner discover-banner{% if banner_game.slug == 'warframe' %} discover-banner-warframe{% endif %}">
+      <div class="discover-banner-copy">
+        <span class="nav-label">GAMEVAULT GAME STORE</span>
+        <h1>Find your next<br>favorite game.</h1>
+        <p>Browse recommendations, explore categories, and find your next game.</p>
+        <a class="primary-button" href="#games">Browse games</a>
+      </div>
+      {% if banner_game %}
+        <div class="discover-banner-art{% if banner_game.trailer_banner_embed_url %} has-trailer{% endif %}">
+          {% if banner_game.cover_image %}<img src="{{ banner_game.cover_image.url }}" alt="{{ banner_game.title }} artwork">
+          {% elif banner_game.steam_header_url %}<img src="{{ banner_game.steam_header_url }}" alt="{{ banner_game.title }} artwork">
+          {% else %}<div class="discover-banner-placeholder">{{ banner_game.title }}</div>{% endif %}
+          {% if banner_game.trailer_banner_embed_url %}<iframe src="{{ banner_game.trailer_banner_embed_url }}" title="{{ banner_game.title }} trailer" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" tabindex="-1" aria-hidden="true"></iframe>{% endif %}
+          <span class="discover-banner-shade"></span>
+          <a class="discover-banner-caption" href="{% url 'game_detail' banner_game.slug %}"><small>{% if banner_game.trailer_banner_embed_url %}NOW PLAYING{% else %}FEATURED GAME{% endif %}</small><strong>{{ banner_game.title }}</strong><em>View game <b>&rarr;</b></em></a>
+          {% if banner_game.trailer_banner_embed_url %}<span class="banner-video-badge"><span></span> GAME TRAILER</span>{% endif %}
+        </div>
+        {% if banner_game.slug == 'warframe' %}<div class="banner-gameplay-gallery" aria-label="Warframe gameplay screenshots">
+          <span class="banner-gallery-label">GAMEPLAY CAPTURES</span>
+          {% if banner_game.screenshots.all %}
+            {% for screenshot in banner_game.screenshots.all|slice:":2" %}<figure><img src="{{ screenshot.image.url }}" alt="{% if screenshot.caption %}{{ screenshot.caption }}{% else %}Warframe gameplay screenshot{% endif %}" loading="lazy"><figcaption>{{ screenshot.caption|default:"Warframe gameplay" }}</figcaption></figure>{% endfor %}
+          {% else %}
+            <figure><img src="https://images.steamusercontent.com/ugc/1669110668001216769/535D193EE5C8AD25E63D27798FE3F9D0FED06F22/" alt="Warframe squad advancing through a mission corridor" loading="lazy"><figcaption>Mission gameplay</figcaption></figure>
+            <figure><img src="https://images.steamusercontent.com/ugc/1880841689891675902/5AD3E80E5D78F92245100C0CB96F3BAFF1710D89/" alt="Warframe combat in a futuristic interior" loading="lazy"><figcaption>Combat gameplay</figcaption></figure>
+          {% endif %}
+        </div>{% endif %}
+      {% else %}<div class="discover-banner-art discover-banner-placeholder" aria-hidden="true"><span>GAMEVAULT</span></div>{% endif %}
+    </section>{% elif free_page %}<section class="store-banner discover-banner discover-banner-pubg free-games-banner">
+      <div class="discover-banner-copy">
+        <span class="nav-label">FEATURED FREE GAME</span>
+        <h1>Drop in.<br>Make it count.</h1>
+        <p>Explore PUBG: BATTLEGROUNDS and browse more free games from the GAMEVAULT catalog.</p>
+        <a class="primary-button" href="#games">Browse free games</a>
+      </div>
+      {% if free_banner_game %}
+        <div class="discover-banner-art{% if free_banner_game.trailer_banner_embed_url %} has-trailer{% endif %}">
+          {% if free_banner_game.cover_image %}<img src="{{ free_banner_game.cover_image.url }}" alt="{{ free_banner_game.title }} artwork">
+          {% elif free_banner_game.steam_header_url %}<img src="{{ free_banner_game.steam_header_url }}" alt="{{ free_banner_game.title }} artwork">
+          {% else %}<div class="discover-banner-placeholder">{{ free_banner_game.title }}</div>{% endif %}
+          {% if free_banner_game.trailer_banner_embed_url %}<iframe src="{{ free_banner_game.trailer_banner_embed_url }}" title="{{ free_banner_game.title }} trailer" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" tabindex="-1" aria-hidden="true"></iframe>{% endif %}
+          <span class="discover-banner-shade"></span>
+          <a class="discover-banner-caption" href="{% url 'game_detail' free_banner_game.slug %}"><small>{% if free_banner_game.trailer_banner_embed_url %}NOW PLAYING{% else %}FEATURED FREE GAME{% endif %}</small><strong>{{ free_banner_game.title }}</strong><em>View game <b>&rarr;</b></em></a>
+          {% if free_banner_game.trailer_banner_embed_url %}<span class="banner-video-badge"><span></span> GAME TRAILER</span>{% endif %}
+        </div>
+        <div class="banner-gameplay-gallery" aria-label="PUBG gameplay screenshots">
+          <span class="banner-gallery-label">BATTLEGROUNDS IN ACTION</span>
+          {% if free_banner_game.screenshots.all %}
+            {% for screenshot in free_banner_game.screenshots.all|slice:":2" %}<figure><img src="{{ screenshot.image.url }}" alt="{% if screenshot.caption %}{{ screenshot.caption }}{% else %}PUBG gameplay screenshot{% endif %}" loading="lazy"><figcaption>{{ screenshot.caption|default:"PUBG gameplay" }}</figcaption></figure>{% endfor %}
+          {% else %}
+            <figure><img src="https://wstatic-prod-boc.krafton.com/common/news/20241008/Z3PjQwl7.jpg" alt="PUBG: BATTLEGROUNDS in-game action" loading="lazy"><figcaption>Combat across the Battlegrounds</figcaption></figure>
+            <figure><img src="https://wstatic-prod-boc.krafton.com/common/news/20240513/KPSCE1F7.jpg" alt="PUBG Erangel Classic starting island gameplay" loading="lazy"><figcaption>Erangel Classic starting island</figcaption></figure>
+          {% endif %}
+        </div>
+      {% else %}<div class="discover-banner-art discover-banner-placeholder" aria-hidden="true"><span>FREE TO PLAY</span></div>{% endif %}
+    </section>{% elif page == 'recommendations' %}<section class="discover-subpage-hero recommendation-page-hero"><span class="discover-subpage-mark" aria-hidden="true">&#x2726;</span><div><span class="nav-label">CURATED FOR YOUR NEXT SESSION</span><h2>Find your next favorite</h2><p>Explore games picked from the catalog{% if request.user.is_authenticated %} and genres you enjoy{% endif %}.</p></div></section>{% elif page == 'categories' %}<section class="discover-subpage-hero categories-page-hero"><span class="discover-subpage-mark" aria-hidden="true">&#x25A6;</span><div><span class="nav-label">EXPLORE THE CATALOG</span><h2>Choose your kind of game</h2><p>Pick a genre to see games that match your mood.</p></div></section>{% endif %}
+
+    {% if page == 'recommendations' %}<section class="content-section discover-section discover-page-section" id="recommendations">
+      <div class="section-header"><div><h2>Recommendations</h2><p>{% if request.user.is_authenticated %}Picked from genres in your library.{% else %}A few featured games to get you started.{% endif %}</p></div><span>{{ recommendations|length }} picks</span></div>
+      {% if recommendations %}
+        <div class="recommendation-grid">
+          {% for game in recommendations %}
+            <article class="recommendation-card">
+              <a class="recommendation-art" href="{% url 'game_detail' game.slug %}">
+                {% if game.cover_image %}<img src="{{ game.cover_image.url }}" alt="{{ game.title }} cover art" loading="lazy">
+                {% elif game.steam_header_url %}<img src="{{ game.steam_header_url }}" alt="{{ game.title }} cover art" loading="lazy">
+                {% else %}<span>{{ game.title }}</span>{% endif %}
+                <span class="recommendation-play" aria-hidden="true"></span>
+              </a>
+              <div class="recommendation-copy"><span class="product-category">{% for genre in game.genres.all %}{{ genre.name }}{% if not forloop.last %} &middot; {% endif %}{% empty %}FEATURED{% endfor %}</span><h3><a href="{% url 'game_detail' game.slug %}">{{ game.title }}</a></h3><p>{{ game.description|truncatewords:18 }}</p><div class="recommendation-footer"><strong>{% if game.is_free %}FREE{% else %}PHP {{ game.price }}{% endif %}</strong><a href="{% url 'game_detail' game.slug %}">View game</a></div></div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state"><h2>No recommendations yet</h2><p>Browse categories below to discover games.</p></div>
+      {% endif %}
+    </section>{% endif %}
+
+    {% if page == 'categories' %}<section class="content-section discover-section discover-page-section" id="categories">
+      <div class="section-header"><div><h2>Categories</h2><p>Choose a genre to narrow the catalog.</p></div></div>
+      <div class="discover-category-grid">
+        {% for genre in categories %}
+          <a class="discover-category-card" href="{% url 'store_home' %}?genre={{ genre.slug }}#games"><span class="category-art" aria-hidden="true">{{ genre.name|slice:":1"|upper }}</span><span><strong>{{ genre.name }}</strong><small>Explore games</small></span><span class="category-arrow" aria-hidden="true">&rsaquo;</span></a>
+        {% empty %}<p>No categories yet.</p>{% endfor %}
+      </div>
+    </section>{% endif %}
+
+    {% if page == 'store' or free_page %}<section class="content-section discover-section" id="games">
+      <div class="section-header"><div><h2>{% if free_page %}Free games catalog{% else %}All games{% endif %}</h2><p>{% if free_page %}Every game here is free to add to your library.{% else %}Search by game, developer, or category.{% endif %}</p></div><span>{{ games|length }} games</span></div>
+      <form method="get" class="search-form"><input type="search" name="q" placeholder="Search games or developers" value="{{ search_query }}"><select name="genre"><option value="">All categories</option>{% for genre in genres %}<option value="{{ genre.slug }}" {% if selected_genre == genre.slug %}selected{% endif %}>{{ genre.name }}</option>{% endfor %}</select><button class="primary-button" type="submit">Search</button></form>
+      {% if games %}
+        <div class="games-grid">{% for game in games %}<article class="game-card"><a href="{% url 'game_detail' game.slug %}">{% if game.cover_image %}<img src="{{ game.cover_image.url }}" alt="{{ game.title }} cover art" loading="lazy">{% elif game.steam_header_url %}<img src="{{ game.steam_header_url }}" alt="{{ game.title }} cover art" loading="lazy">{% else %}<div class="game-placeholder">{{ game.title }}</div>{% endif %}</a><div class="game-card-content"><h3><a href="{% url 'game_detail' game.slug %}">{{ game.title }}</a></h3><p>{{ game.developer }}</p><div class="game-card-footer"><strong>{% if game.is_free %}FREE{% else %}PHP {{ game.price }}{% endif %}</strong><a href="{% url 'game_detail' game.slug %}">Details</a></div></div></article>{% endfor %}</div>
+      {% else %}<div class="empty-state"><h2>No games found</h2><p>Try a different search or category.</p></div>{% endif %}
+    </section>{% endif %}
+    <footer class="footer"><p>GAMEVAULT | Discover. Play. Collect.</p></footer>
+  </main>
+  <script src="{% static 'js/motion.js' %}" defer></script>
+</body>
+</html>

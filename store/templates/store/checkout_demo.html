@@ -1,0 +1,234 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Checkout | {{ game.title }} | GAMEVAULT</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=gamevault-pages-graphics-2">
+</head>
+<body class="store-page">
+  <main class="main-content product-store checkout-store">
+    <header class="topbar checkout-topbar">
+      <div class="checkout-heading">
+        <span class="checkout-brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 48 48" focusable="false"><path d="M15 16h18a10 10 0 0 1 9.7 7.6l2.1 8.2a4.8 4.8 0 0 1-7.8 4.8l-5-4.1H16l-5 4.1a4.8 4.8 0 0 1-7.8-4.8l2.1-8.2A10 10 0 0 1 15 16Z"/><path d="M15 22v8m-4-4h8m13-2h.1m5 5h.1"/></svg>
+        </span>
+        <div>
+          <span class="checkout-eyebrow">GAMEVAULT | CHECKOUT</span>
+          <h1>Complete your purchase</h1>
+          <p>{{ game.title }} <span class="checkout-heading-separator">|</span> PHP {{ game.price }}</p>
+        </div>
+      </div>
+      <a class="secondary-button" href="{% url 'game_detail' game.slug %}">Back to game</a>
+    </header>
+
+    {% if messages %}
+      <div class="shop-messages">
+        {% for message in messages %}<p class="{{ message.tags }}">{{ message }}</p>{% endfor %}
+      </div>
+    {% endif %}
+
+    <nav class="checkout-progress" aria-label="Checkout steps">
+      <span{% if payment_info or review %} class="is-complete"{% elif not review %} class="is-current"{% endif %}><b>1</b><span>Payment method</span></span>
+      <span{% if review %} class="is-complete"{% elif payment_info %} class="is-current"{% endif %}><b>2</b><span>Payment information</span></span>
+      <span{% if review %} class="is-current"{% endif %}><b>3</b><span>Review and purchase</span></span>
+    </nav>
+
+    <section class="checkout-layout">
+      <form method="post" class="delivery-form checkout-payment-panel">
+        {% csrf_token %}
+        <span class="product-demo-tag">DEMO CHECKOUT | NO CHARGE</span>
+
+        {% if review %}
+          <input type="hidden" name="step" value="confirm">
+          <div class="checkout-panel-heading">
+            <span class="checkout-eyebrow">STEP 3 OF 3</span>
+            <h2>Review your order</h2>
+          </div>
+          <p>Your selected payment type is ready for the project demonstration. No payment provider was contacted, and no payment or billing details were sent or saved.</p>
+          <div class="checkout-selected-method">
+            <span>Selected payment method</span>
+            <strong>{{ selected_payment_label }}</strong>
+          </div>
+          <div class="checkout-actions">
+            <a class="secondary-button" href="{% url 'game_checkout' game.slug %}">Change method</a>
+            <button class="primary-button" type="submit">Confirm demo purchase</button>
+          </div>
+
+        {% elif payment_info %}
+          <input type="hidden" name="step" value="review">
+          <div class="checkout-panel-heading">
+            <span class="checkout-eyebrow">STEP 2 OF 3</span>
+            <h2>Payment information</h2>
+          </div>
+          <div class="checkout-selected-method">
+            <span>Payment method</span>
+            <strong>{{ selected_payment_label }}</strong>
+          </div>
+          <p class="demo-private-fields-note">Demo only. Use fictional values; GAMEVAULT does not send or save these details.</p>
+
+          {% if selected_payment_method == "card" or selected_payment_method == "visa" or selected_payment_method == "mastercard" %}
+            <fieldset class="demo-card-fields">
+              <legend>Card details</legend>
+              {# Intentionally omit name attributes from every detail field. #}
+              <div class="demo-card-grid">
+                <div class="demo-card-field-wide">
+                  <label for="demo-cardholder">Name on card</label>
+                  <input id="demo-cardholder" type="text" placeholder="Demo User" autocomplete="off" required>
+                </div>
+                <div class="demo-card-field-wide">
+                  <label for="demo-card-number">Card number</label>
+                  <input id="demo-card-number" type="text" inputmode="numeric" pattern="[0-9 ]{13,23}" maxlength="23" placeholder="0000 0000 0000 0000" autocomplete="off" required>
+                </div>
+                <div>
+                  <label for="demo-card-expiry">Expiration date</label>
+                  <input id="demo-card-expiry" type="month" autocomplete="off" required>
+                </div>
+                <div>
+                  <label for="demo-card-code">Security code</label>
+                  <input id="demo-card-code" type="text" inputmode="numeric" pattern="[0-9]{3,4}" maxlength="4" placeholder="000" autocomplete="off" required>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="demo-card-fields demo-billing-fields">
+              <legend>Billing information</legend>
+              <div class="demo-billing-grid">
+                <div>
+                  <label for="demo-first-name">First name</label>
+                  <input id="demo-first-name" type="text" placeholder="Demo" autocomplete="off" required>
+                </div>
+                <div>
+                  <label for="demo-last-name">Last name</label>
+                  <input id="demo-last-name" type="text" placeholder="User" autocomplete="off" required>
+                </div>
+                <div class="demo-billing-wide">
+                  <label for="demo-address">Billing address</label>
+                  <input id="demo-address" type="text" placeholder="123 Demo Street" autocomplete="off" required>
+                </div>
+                <div class="demo-billing-wide">
+                  <label for="demo-address-line2">Billing address, line 2 <span>(optional)</span></label>
+                  <input id="demo-address-line2" type="text" placeholder="Apartment or unit" autocomplete="off">
+                </div>
+                <div>
+                  <label for="demo-city">City</label>
+                  <input id="demo-city" type="text" placeholder="Sample City" autocomplete="off" required>
+                </div>
+                <div>
+                  <label for="demo-postal">ZIP or postal code</label>
+                  <input id="demo-postal" type="text" placeholder="0000" autocomplete="off" required>
+                </div>
+                <div>
+                  <label for="demo-country">Country</label>
+                  <select id="demo-country" required>
+                    <option value="" selected disabled>Select country</option>
+                    <option>Philippines</option>
+                    <option>United States</option>
+                    <option>Other</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="demo-phone">Phone number</label>
+                  <input id="demo-phone" type="tel" placeholder="000 000 0000" autocomplete="off" required>
+                </div>
+              </div>
+            </fieldset>
+
+          {% elif selected_payment_method == "gcash" or selected_payment_method == "maya" %}
+            <fieldset class="demo-card-fields">
+              <legend>Wallet information</legend>
+              <label for="demo-wallet-phone">Wallet phone number</label>
+              <input id="demo-wallet-phone" type="tel" placeholder="000 000 0000" autocomplete="off" required>
+              <p>Fictional phone number only. No wallet is contacted.</p>
+            </fieldset>
+          {% elif selected_payment_method == "paypal" %}
+            <fieldset class="demo-card-fields">
+              <legend>PayPal information</legend>
+              <label for="demo-paypal-email">PayPal email</label>
+              <input id="demo-paypal-email" type="email" placeholder="demo@example.test" autocomplete="off" required>
+              <p>Fictional email only. PayPal is not contacted.</p>
+            </fieldset>
+          {% elif selected_payment_method == "qrph" %}
+            <div class="checkout-qr-notice">
+              <strong>QR Ph payment</strong>
+              <p>A real QR code would be provided by a payment processor. This classroom demo does not create or scan payment QR codes.</p>
+            </div>
+          {% else %}
+            <fieldset class="demo-card-fields">
+              <legend>Payment information</legend>
+              <label for="demo-payment-note">Demo reference</label>
+              <input id="demo-payment-note" type="text" placeholder="DEMO-0000" autocomplete="off" required>
+            </fieldset>
+          {% endif %}
+
+          <div class="checkout-actions">
+            <a class="secondary-button" href="{% url 'game_checkout' game.slug %}">Change method</a>
+            <button class="primary-button" type="submit">Continue to review</button>
+          </div>
+
+        {% else %}
+          <input type="hidden" name="step" value="payment_info">
+          <div class="checkout-panel-heading">
+            <span class="checkout-eyebrow">STEP 1 OF 3</span>
+            <h2>Choose a payment method</h2>
+          </div>
+          <p>Select a method to continue. No payment will be processed.</p>
+          <fieldset class="payment-method-grid">
+            <legend>Payment method</legend>
+            {% for value, label in payment_methods %}
+              <label class="payment-option-card">
+                <input type="radio" name="payment_method" value="{{ value }}" required>
+                <span class="payment-option-content">
+                  <span class="payment-option-art payment-art-{{ value }}" aria-hidden="true">
+                    {% if value == "visa" %}VISA
+                    {% elif value == "mastercard" %}<i></i><i></i>
+                    {% elif value == "gcash" %}<b>G</b>
+                    {% elif value == "maya" %}<b>M</b>
+                    {% elif value == "qrph" %}<svg viewBox="0 0 32 32" focusable="false"><path d="M3 3h10v10H3zM19 3h10v10H19zM3 19h10v10H3zM19 19h4v4h-4zM25 19h4v4h-4zM19 25h4v4h-4zM27 27h2v2h-2z"/></svg>
+                    {% elif value == "paypal" %}<b>P</b>
+                    {% elif value == "other" %}<b>...</b>
+                    {% else %}<svg viewBox="0 0 32 24" focusable="false"><rect x="2" y="3" width="28" height="18" rx="3"/><path d="M2 9h28"/></svg>{% endif %}
+                  </span>
+                  <span class="payment-option-copy">
+                    <strong>{{ label }}</strong>
+                    <small>{% if value == "gcash" or value == "maya" %}Mobile wallet{% elif value == "qrph" %}QR payment option{% elif value == "paypal" %}Online wallet{% elif value == "other" %}Choose another method{% else %}Card payment{% endif %}</small>
+                  </span>
+                  <span class="payment-option-check" aria-hidden="true">✓</span>
+                </span>
+              </label>
+            {% endfor %}
+          </fieldset>
+          <button class="primary-button" type="submit">Continue</button>
+        {% endif %}
+      </form>
+
+      <aside class="order-summary checkout-order-summary">
+        <div class="checkout-summary-heading">
+          <span class="checkout-summary-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9Z"/><path d="m4.5 7.8 7.5 4.3 7.5-4.3M12 12v8.5"/></svg>
+          </span>
+          <h2>Order summary</h2>
+        </div>
+        <div class="checkout-game-item">
+          {% if game.cover_image %}<img src="{{ game.cover_image.url }}" alt="{{ game.title }} cover art">
+          {% elif game.steam_header_url %}<img src="{{ game.steam_header_url }}" alt="{{ game.title }} cover art">
+          {% else %}<div class="checkout-art-placeholder" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><path d="M15 16h18a10 10 0 0 1 9.7 7.6l2.1 8.2a4.8 4.8 0 0 1-7.8 4.8l-5-4.1H16l-5 4.1a4.8 4.8 0 0 1-7.8-4.8l2.1-8.2A10 10 0 0 1 15 16Z"/><path d="M15 22v8m-4-4h8m13-2h.1m5 5h.1"/></svg></div>{% endif %}
+          <div class="checkout-game-copy">
+            <span>GAMEVAULT GAME</span>
+            <strong>{{ game.title }}</strong>
+            <small>{{ game.developer }}</small>
+          </div>
+        </div>
+        <div class="checkout-price-line"><span>Game price</span><strong>PHP {{ game.price }}</strong></div>
+        <div class="checkout-total-line"><span>Total</span><strong>PHP {{ game.price }}</strong></div>
+        <div class="checkout-method-list">
+          <h3>Payment options</h3>
+          <div class="checkout-payment-logos"><span class="pay-logo pay-visa">VISA</span><span class="pay-logo pay-mastercard"><i></i>Mastercard</span><span class="pay-logo pay-gcash">GCash</span><span class="pay-logo pay-maya">Maya</span><span class="pay-logo pay-qrph">QR Ph</span><span class="pay-logo pay-paypal">PayPal</span></div>
+        </div>
+        <div class="checkout-no-charge"><span aria-hidden="true">✓</span><p>No money will be charged.</p></div>
+      </aside>
+    </section>
+  </main>
+</body>
+</html>

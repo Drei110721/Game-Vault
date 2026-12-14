@@ -1,0 +1,276 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GameVault | Discover Games</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=gamevault-pages-graphics-2">
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <a href="/" class="logo">
+            GAME<span>VAULT</span>
+        </a>
+
+        <div class="nav-section">
+            <p class="nav-label">MENU</p>
+
+            <a href="/" class="nav-link active">Discover</a>
+
+            <a href="{% url 'store_home' %}" class="nav-link">
+                Store
+            </a>
+
+            <a href="{% url 'library_home' %}" class="nav-link">
+                Library
+            </a>
+
+            <a href="{% url 'wishlist_home' %}" class="nav-link">
+                Wishlist
+            </a>
+        </div>
+
+        <div class="sidebar-bottom">
+            <p class="nav-label">ACCOUNT</p>
+
+            {% if request.user.is_authenticated %}
+
+                <div class="user-profile">
+                    <div class="user-avatar">
+                        {{ request.user.username|first|upper }}
+                    </div>
+
+                    <span>{{ request.user.username }}</span>
+                </div>
+
+                <form method="POST" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="nav-link">
+                        Log Out
+                    </button>
+                </form>
+
+            {% else %}
+
+                <a href="{% url 'login' %}" class="nav-link">
+                    Login
+                </a>
+
+                <a href="{% url 'register' %}" class="nav-link">
+                    Create Account
+                </a>
+
+            {% endif %}
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+            <div>
+                <h2>Discover</h2>
+                <p>Discover your next favorite game.</p>
+            </div>
+
+            <div>
+                {% if request.user.is_authenticated %}
+                    <span>Welcome, {{ request.user.username }}</span>
+                {% else %}
+                    <span>Welcome, Gamer</span>
+                {% endif %}
+            </div>
+        </header>
+
+
+        <!-- FEATURED GAME -->
+        {% if featured_game %}
+
+        <section class="hero-section">
+
+            {% if featured_game.cover_image %}
+                <div class="hero-image"
+                     style="background-image: url('{{ featured_game.cover_image.url }}');">
+                </div>
+            {% endif %}
+
+            <div class="hero-content">
+
+                <span class="hero-tag">FEATURED GAME</span>
+
+                <h1>{{ featured_game.title }}</h1>
+
+                <p>{{ featured_game.description|truncatewords:30 }}</p>
+
+                <div class="hero-buttons">
+
+                    <a href="{% url 'game_detail' featured_game.slug %}"
+                       class="primary-button">
+                        View Game
+                    </a>
+
+
+                </div>
+
+            </div>
+
+        </section>
+
+        {% endif %}
+
+
+        <!-- COMMUNITY RANKINGS -->
+        <section class="content-section rankings-section" aria-labelledby="rankings-title">
+            <div class="rankings-heading">
+                <div>
+                    <span class="section-tag">COMMUNITY TRENDS</span>
+                    <h2 id="rankings-title">Game Rankings</h2>
+                    <p>{{ ranking_period_label }} | ranked by library additions and wishlist saves.</p>
+                </div>
+
+                <nav class="ranking-periods" aria-label="Ranking period">
+                    {% for period, details in ranking_periods.items %}
+                        <a href="?period={{ period }}"
+                           class="ranking-period{% if selected_period == period %} active{% endif %}"
+                           {% if selected_period == period %}aria-current="page"{% endif %}>
+                            {{ details.label }}
+                        </a>
+                    {% endfor %}
+                </nav>
+            </div>
+
+            {% if ranked_games %}
+                <ol class="ranking-list">
+                    {% for game in ranked_games %}
+                        <li class="ranking-row">
+                            <span class="ranking-position" aria-label="Rank {{ forloop.counter }}">{{ forloop.counter|stringformat:"02d" }}</span>
+
+                            <a class="ranking-cover" href="{% url 'game_detail' game.slug %}" tabindex="-1" aria-hidden="true">
+                                {% if game.cover_image %}
+                                    <img src="{{ game.cover_image.url }}" alt="">
+                                {% elif game.steam_header_url %}
+                                    <img src="{{ game.steam_header_url }}" alt="">
+                                {% else %}
+                                    <span>{{ game.title|first|upper }}</span>
+                                {% endif %}
+                            </a>
+
+                            <div class="ranking-game-info">
+                                <h3><a href="{% url 'game_detail' game.slug %}">{{ game.title }}</a></h3>
+                                <p>{{ game.developer }}</p>
+                                <span class="ranking-breakdown">{{ game.library_adds }} library | {{ game.wishlist_saves }} wishlist</span>
+                            </div>
+
+                            <div class="ranking-total">
+                                <strong>{{ game.ranking_score }}</strong>
+                                <span>activity</span>
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ol>
+            {% else %}
+                <div class="ranking-empty">
+                    <span class="ranking-empty-mark" aria-hidden="true">#</span>
+                    <div>
+                        <h3>No rankings yet</h3>
+                        <p>Rankings will appear here as players add games to their libraries and wishlists.</p>
+                    </div>
+                </div>
+            {% endif %}
+        </section>
+
+
+        <!-- POPULAR GAMES -->
+        <section class="content-section">
+
+            <div class="section-header">
+                <div>
+                    <h2>Popular Games</h2>
+                    <p>Explore games available on GameVault.</p>
+                </div>
+
+                <a href="{% url 'store_home' %}" class="secondary-button">
+                    Browse Store
+                </a>
+            </div>
+
+
+            {% if games %}
+
+                <div class="games-grid">
+
+                    {% for game in games %}
+
+                        <div class="game-card">
+
+                            <a href="{% url 'game_detail' game.slug %}">
+
+                                {% if game.cover_image %}
+                                    <img src="{{ game.cover_image.url }}"
+                                         alt="{{ game.title }}">
+                                {% elif game.steam_header_url %}
+                                    <img src="{{ game.steam_header_url }}"
+                                         alt="{{ game.title }} cover art">
+                                {% else %}
+                                    <div class="game-placeholder">
+                                        {{ game.title }}
+                                    </div>
+                                {% endif %}
+
+                            </a>
+
+                            <div class="game-card-content">
+
+                                <h3>{{ game.title }}</h3>
+
+                                <p>{{ game.developer }}</p>
+
+                                <div class="game-card-footer">
+
+                                    {% if game.is_free %}
+                                        <span>FREE</span>
+                                    {% else %}
+                                        <span>₱{{ game.price }}</span>
+                                    {% endif %}
+
+                                    <a href="{% url 'game_detail' game.slug %}">
+                                        View Details
+                                    </a>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="empty-state">
+                    <h2>No games available yet</h2>
+                    <p>Add games through your Django administration panel.</p>
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+    <script src="{% static 'js/motion.js' %}" defer></script>
+</body>
+</html>
+s

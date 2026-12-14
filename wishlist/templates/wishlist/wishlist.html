@@ -1,0 +1,191 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Wishlist | GameVault</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=gamevault-pages-graphics-2">
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <a href="/" class="logo">
+            GAME<span>VAULT</span>
+        </a>
+
+        <div class="nav-section">
+            <p class="nav-label">MENU</p>
+
+            <a href="/" class="nav-link">Discover</a>
+
+            <a href="{% url 'store_home' %}" class="nav-link">
+                Store
+            </a>
+
+            <a href="{% url 'library_home' %}" class="nav-link">
+                Library
+            </a>
+
+            <a href="{% url 'wishlist_home' %}" class="nav-link active">
+                Wishlist
+            </a>
+        </div>
+
+        <div class="sidebar-bottom">
+
+            <p class="nav-label">ACCOUNT</p>
+
+            <div class="user-profile">
+                <div class="user-avatar">
+                    {{ request.user.username|first|upper }}
+                </div>
+
+                <span>{{ request.user.username }}</span>
+            </div>
+
+            <form method="POST" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="nav-link">
+                    Log Out
+                </button>
+            </form>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+            <div>
+                <h2>My Wishlist</h2>
+                <p>Keep track of games you want to play.</p>
+            </div>
+
+            <a href="{% url 'store_home' %}" class="secondary-button">
+                Explore Store
+            </a>
+        </header>
+
+
+        <!-- WISHLIST CONTENT -->
+        <section class="content-section">
+
+            <div class="section-header">
+                <div>
+                    <h2>Saved Games</h2>
+                    <p>Your personal gaming wishlist.</p>
+                </div>
+
+                <span>{{ wishlist_items|length }} Games</span>
+            </div>
+
+
+            {% if wishlist_items %}
+
+                <div class="games-grid">
+
+                    {% for item in wishlist_items %}
+
+                        <article class="game-card">
+
+                            <a href="{% url 'game_detail' item.game.slug %}">
+
+                                {% if item.game.cover_image %}
+                                    <img
+                                        src="{{ item.game.cover_image.url }}"
+                                        alt="{{ item.game.title }}"
+                                    >
+                                {% elif item.game.steam_header_url %}
+                                    <img src="{{ item.game.steam_header_url }}" alt="{{ item.game.title }} cover art">
+                                {% else %}
+                                    <div class="game-placeholder">
+                                        {{ item.game.title }}
+                                    </div>
+                                {% endif %}
+
+                            </a>
+
+                            <div class="game-card-content">
+
+                                <h3>{{ item.game.title }}</h3>
+
+                                <p>{{ item.game.developer }}</p>
+
+                                <div class="game-card-footer">
+
+                                    {% if item.game.is_free %}
+                                        <span>FREE</span>
+                                    {% else %}
+                                        <span>₱{{ item.game.price }}</span>
+                                    {% endif %}
+
+                                    <a href="{% url 'game_detail' item.game.slug %}">
+                                        View Details →
+                                    </a>
+
+                                </div>
+
+                                <form
+                                    method="POST"
+                                    action="{% url 'remove_from_wishlist' item.game.slug %}"
+                                    class="wishlist-remove-form"
+                                >
+                                    {% csrf_token %}
+
+                                    <button
+                                        type="submit"
+                                        class="secondary-button"
+                                    >
+                                        Remove from Wishlist
+                                    </button>
+                                </form>
+
+                            </div>
+
+                        </article>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="empty-state">
+
+                    <h2>Your wishlist is empty</h2>
+
+                    <p>
+                        Save games that interest you and
+                        come back to them later.
+                    </p>
+
+                    <a href="{% url 'store_home' %}" class="primary-button">
+                        Explore Games
+                    </a>
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+
+        <!-- FOOTER -->
+        <footer>
+            <p>© 2026 GAMEVAULT. All rights reserved.</p>
+        </footer>
+
+    </main>
+
+    <script src="{% static 'js/motion.js' %}" defer></script>
+</body>
+</html>

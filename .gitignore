@@ -1,0 +1,27 @@
+# Python environments and bytecode
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Local settings and credentials
+.env
+.env.*
+!.env.example
+
+# Local database, uploaded files, and collected static files
+db.sqlite3
+db.sqlite3-*
+media/
+private_game_files/
+staticfiles/
+
+# Logs and local tooling files
+*.log
+.coverage
+htmlcov/
+.pytest_cache/
+.vscode/
+.idea/
+.DS_Store
+.github/copilot-memories.jsonl

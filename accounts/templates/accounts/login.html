@@ -1,0 +1,76 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | GameVault</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=gamevault-pages-graphics-2">
+</head>
+<body>
+
+<div class="auth-container">
+    <div class="auth-card">
+
+        <a href="{% url 'home' %}" class="auth-logo">
+            GAME<span>VAULT</span>
+        </a>
+
+        <h1>Welcome Back</h1>
+
+        <p class="auth-subtitle">
+            Log in to access your GameVault account.
+        </p>
+
+        {% if messages %}
+            {% for message in messages %}
+                <p class="auth-error">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="auth-form-group">
+                <label for="username">Username</label>
+                <input
+                    type="text"
+                    name="username"
+                    id="username"
+                    placeholder="Enter your username"
+                    required
+                >
+            </div>
+
+            <div class="auth-form-group">
+                <label for="password">Password</label>
+                <input
+                    type="password"
+                    name="password"
+                    id="password"
+                    placeholder="Enter your password"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="auth-button">
+                Log In
+            </button>
+        </form>
+
+        <p class="auth-switch">
+            Don't have an account?
+            <a href="{% url 'register' %}">Create Account</a>
+        </p>
+
+        <a href="{% url 'home' %}" class="auth-back">
+            ← Back to GameVault
+        </a>
+
+    </div>
+</div>
+
+</body>
+</html>

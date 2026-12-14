@@ -1,0 +1,174 @@
+this:
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Library | GameVault</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=gamevault-pages-graphics-2">
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <a href="/" class="logo">
+            GAME<span>VAULT</span>
+        </a>
+
+        <div class="nav-section">
+            <p class="nav-label">MENU</p>
+
+            <a href="/" class="nav-link">Discover</a>
+
+            <a href="{% url 'store_home' %}" class="nav-link">
+                Store
+            </a>
+
+            <a href="{% url 'library_home' %}" class="nav-link active">
+                Library
+            </a>
+
+            <a href="{% url 'wishlist_home' %}" class="nav-link">
+                Wishlist
+            </a>
+        </div>
+
+        <div class="sidebar-bottom">
+
+            <p class="nav-label">ACCOUNT</p>
+
+            <div class="user-profile">
+                <div class="user-avatar">
+                    {{ request.user.username|first|upper }}
+                </div>
+                <span>{{ request.user.username }}</span>
+            </div>
+
+            <form method="POST" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="nav-link">
+                    Log Out
+                </button>
+            </form>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+            <div>
+                <h2>My Library</h2>
+                <p>Your personal collection of games.</p>
+            </div>
+
+            <a href="{% url 'store_home' %}" class="secondary-button">
+                Explore Store
+            </a>
+        </header>
+
+
+        <!-- LIBRARY CONTENT -->
+        <section class="content-section">
+
+            <div class="section-header">
+                <div>
+                    <h2>Owned Games</h2>
+                    <p>All the games you've collected on GameVault.</p>
+                </div>
+
+                <span>{{ library_items|length }} Games</span>
+            </div>
+
+
+            {% if library_items %}
+
+                <div class="games-grid">
+
+                    {% for item in library_items %}
+
+                        <article class="game-card">
+
+                            <a href="{% url 'game_detail' item.game.slug %}">
+
+                                {% if item.game.cover_image %}
+                                    <img
+                                        src="{{ item.game.cover_image.url }}"
+                                        alt="{{ item.game.title }}"
+                                    >
+                                {% elif item.game.steam_header_url %}
+                                    <img src="{{ item.game.steam_header_url }}" alt="{{ item.game.title }} cover art">
+                                {% else %}
+                                    <div class="game-placeholder">
+                                        {{ item.game.title }}
+                                    </div>
+                                {% endif %}
+
+                            </a>
+
+                            <div class="game-card-content">
+
+                                <h3>{{ item.game.title }}</h3>
+
+                                <p>{{ item.game.developer }}</p>
+
+                                <div class="game-card-footer">
+
+                                    <span>OWNED</span>
+
+                                    <a href="{% url 'game_detail' item.game.slug %}">
+                                        View Details →
+                                    </a>
+
+                                </div>
+
+                                <p>Owned on GAMEVAULT</p>
+
+                            </div>
+
+                        </article>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="empty-state">
+
+                    <h2>Your library is empty</h2>
+
+                    <p>
+                        You haven't collected any games yet.
+                        Explore the store and start building your collection.
+                    </p>
+
+                    <a href="{% url 'store_home' %}" class="primary-button">
+                        Explore Games
+                    </a>
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+
+        <!-- FOOTER -->
+        <footer>
+            <p>© 2026 GAMEVAULT. All rights reserved.</p>
+        </footer>
+
+    </main>
+
+    <script src="{% static 'js/motion.js' %}" defer></script>
+</body>
+</html>
